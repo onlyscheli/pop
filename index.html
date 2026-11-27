@@ -1,0 +1,1834 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+
+<title>DON'T POP!</title>
+
+<style>
+
+* {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+}
+
+html, body {
+    margin: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    overscroll-behavior: none;
+}
+
+body {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    height: 100dvh;
+    background: #dce4e7;
+    color: #52636b;
+    font-family: Arial, Helvetica, sans-serif;
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+/* KOPFZEILE */
+
+header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 16px;
+    padding-top: max(8px, env(safe-area-inset-top));
+    background: #e8edef;
+    flex-shrink: 0;
+}
+
+h1 {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+}
+
+.controls {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+button {
+    border: none;
+    cursor: pointer;
+    font-family: inherit;
+    touch-action: manipulation;
+}
+
+.icon-button {
+    min-width: 36px;
+    min-height: 36px;
+    border-radius: 8px;
+    background: transparent;
+    color: #52636b;
+    font-size: 21px;
+}
+
+.icon-button:active {
+    background: #ccd7dc;
+}
+
+/* PUNKTEANZEIGE */
+
+.scoreboard {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    background: #e8edef;
+    padding: 5px 16px 15px;
+    flex-shrink: 0;
+}
+
+.stat {
+    text-align: center;
+}
+
+.stat + .stat {
+    border-left: 1px solid #ccd6da;
+}
+
+.stat-label {
+    font-size: 10px;
+    font-weight: bold;
+    letter-spacing: 2px;
+    color: #82939b;
+}
+
+.stat-value {
+    font-size: 28px;
+    font-weight: bold;
+    margin-top: 3px;
+    color: #35454e;
+    font-variant-numeric: tabular-nums;
+}
+
+/* LEVEL-FORTSCHRITT */
+
+.level-track {
+    height: 3px;
+    background: #cbd6da;
+    flex-shrink: 0;
+}
+
+#levelBar {
+    height: 100%;
+    width: 0%;
+    background: #829ba6;
+}
+
+/* SPIELFLÄCHE */
+
+main {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+    background: #b8c7cc;
+}
+
+canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    touch-action: none;
+    cursor: crosshair;
+}
+
+/* START UND GAME OVER */
+
+.overlay {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(220, 230, 234, 0.88);
+    padding: 22px;
+    z-index: 10;
+}
+
+.overlay[hidden] {
+    display: none;
+}
+
+.dialog {
+    width: 100%;
+    max-width: 340px;
+    text-align: center;
+    padding: 30px 24px;
+    background: #eef2f4;
+    border: 1px solid #ffffff;
+    border-radius: 18px;
+    box-shadow: 0 8px 30px #40566022;
+}
+
+.dialog h2 {
+    margin: 12px 0;
+    font-size: 30px;
+    font-weight: 800;
+    letter-spacing: 2px;
+    color: #35454e;
+}
+
+.dialog p {
+    font-size: 14px;
+    line-height: 1.6;
+    color: #70828a;
+}
+
+.red-bubble {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 64px;
+    height: 64px;
+    margin: 0 auto 20px;
+    border-radius: 50%;
+    border: 2px solid #ae3434;
+    background: radial-gradient(
+        circle at 30% 25%,
+        #ffb9b0,
+        #e76560 45%,
+        #a52c32 90%
+    );
+    box-shadow:
+        inset 0 0 0 3px #ffffff33,
+        0 3px 6px #00000015;
+    color: white;
+    font-size: 36px;
+    font-weight: bold;
+}
+
+.action-button {
+    display: block;
+    width: 100%;
+    margin-top: 24px;
+    padding: 16px;
+    background: #35454e;
+    color: white;
+    border-radius: 9px;
+    font-size: 15px;
+    font-weight: bold;
+    letter-spacing: 2px;
+}
+
+.action-button:active {
+    background: #60747e;
+}
+
+.final-label {
+    font-size: 11px;
+    letter-spacing: 2px;
+    color: #82939b;
+    font-weight: bold;
+    margin-top: 22px;
+}
+
+#finalScore {
+    font-size: 62px;
+    font-weight: 800;
+    color: #35454e;
+    margin: 4px 0;
+}
+
+#finalBest {
+    font-size: 14px;
+    font-weight: bold;
+    color: #70828a;
+}
+
+#newRecord {
+    color: #35875d;
+    font-size: 13px;
+    font-weight: bold;
+    letter-spacing: 2px;
+    margin-top: 12px;
+}
+
+#gameOverTitle {
+    color: #bd4141;
+}
+
+.hint {
+    font-size: 11px !important;
+    margin-bottom: 0;
+}
+
+@media (max-height: 500px) {
+
+    .dialog {
+        padding: 16px 24px;
+    }
+
+    .red-bubble {
+        width: 40px;
+        height: 40px;
+        font-size: 24px;
+        margin-bottom: 5px;
+    }
+
+    .dialog h2 {
+        font-size: 24px;
+        margin: 5px 0;
+    }
+
+    #finalScore {
+        font-size: 38px;
+    }
+
+    .final-label {
+        margin-top: 8px;
+    }
+
+    .action-button {
+        margin-top: 12px;
+        padding: 12px;
+    }
+}
+
+</style>
+</head>
+
+<body>
+
+<header>
+
+    <h1>DON'T POP!</h1>
+
+    <div class="controls">
+
+        <button id="sound"
+                class="icon-button"
+                aria-label="Toggle sound"
+                aria-pressed="true">🔊</button>
+
+        <button id="fullscreen"
+                class="icon-button"
+                aria-label="Fullscreen">⛶</button>
+
+    </div>
+
+</header>
+
+<section class="scoreboard">
+
+    <div class="stat">
+        <div class="stat-label">SCORE</div>
+        <div class="stat-value" id="score">0</div>
+    </div>
+
+    <div class="stat">
+        <div class="stat-label">BEST</div>
+        <div class="stat-value" id="best">0</div>
+    </div>
+
+    <div class="stat">
+        <div class="stat-label">LEVEL</div>
+        <div class="stat-value" id="level">1</div>
+    </div>
+
+</section>
+
+<div class="level-track">
+    <div id="levelBar"></div>
+</div>
+
+<main id="area">
+
+    <canvas id="canvas"></canvas>
+
+    <!-- STARTBILDSCHIRM -->
+
+    <div class="overlay" id="startScreen">
+
+        <div class="dialog">
+
+            <div class="red-bubble">×</div>
+
+            <h2>DON'T POP!</h2>
+
+            <p>
+                Pop as many bubbles as you can.
+                <br>
+                Never touch the red ones.
+            </p>
+
+            <button class="action-button"
+                    id="startButton">
+                PLAY
+            </button>
+
+            <p class="hint">
+                Tap or swipe to pop.
+            </p>
+
+        </div>
+
+    </div>
+
+    <!-- GAME OVER -->
+
+    <div class="overlay"
+         id="gameOverScreen"
+         hidden>
+
+        <div class="dialog">
+
+            <div class="red-bubble">×</div>
+
+            <h2 id="gameOverTitle">GAME OVER</h2>
+
+            <p>You popped the wrong bubble.</p>
+
+            <div class="final-label">
+                YOUR SCORE
+            </div>
+
+            <div id="finalScore">0</div>
+
+            <div id="finalBest">BEST: 0</div>
+
+            <div id="newRecord" hidden>
+                ★ NEW RECORD ★
+            </div>
+
+            <button class="action-button"
+                    id="restartButton">
+                PLAY AGAIN
+            </button>
+
+        </div>
+
+    </div>
+
+</main>
+
+<script>
+
+"use strict";
+
+/* ==================================
+   SPIELEINSTELLUNGEN
+================================== */
+
+const SETTINGS = {
+
+    startSpeed: 50,
+
+    speedIncrease: 2,
+
+    maxSpeed: 350,
+
+    startDanger: 0.04,
+
+    dangerIncrease: 0.004,
+
+    maxDanger: 0.45,
+
+    levelDuration: 15,
+
+    fps: 30,
+
+    bubbleSize: 54
+};
+
+
+/* ==================================
+   ELEMENTE UND SPIELVARIABLEN
+================================== */
+
+const canvas = document.getElementById("canvas");
+
+const ctx = canvas.getContext(
+    "2d",
+    { alpha: false }
+);
+
+const area = document.getElementById("area");
+
+const scoreDisplay =
+    document.getElementById("score");
+
+const bestDisplay =
+    document.getElementById("best");
+
+const levelDisplay =
+    document.getElementById("level");
+
+const levelBar =
+    document.getElementById("levelBar");
+
+const startScreen =
+    document.getElementById("startScreen");
+
+const gameOverScreen =
+    document.getElementById("gameOverScreen");
+
+let width = 0;
+let height = 0;
+
+let cell = 54;
+let columns = 6;
+
+let bubbles = [];
+let nextY = 0;
+
+let score = 0;
+let best = 0;
+let previousBest = 0;
+
+let level = 1;
+let elapsedGame = 0;
+
+let currentSpeed = SETTINGS.startSpeed;
+let dangerChance = SETTINGS.startDanger;
+
+let lastFrame = 0;
+let dirty = true;
+let statsDirty = true;
+
+let state = "ready";
+let soundEnabled = true;
+
+const pointers = new Map();
+const sprites = {};
+
+const random = (a, b) =>
+    a + Math.random() * (b - a);
+
+
+/* ==================================
+   HIGHSCORE SPEICHERN
+================================== */
+
+try {
+
+    best = Math.max(
+        0,
+        Number(
+            localStorage.getItem("dontpop_best_v1")
+        ) || 0
+    );
+
+    soundEnabled =
+        localStorage.getItem("dontpop_sound") !== "off";
+
+} catch (e) {}
+
+function saveBest() {
+
+    try {
+
+        localStorage.setItem(
+            "dontpop_best_v1",
+            String(best)
+        );
+
+    } catch (e) {}
+}
+
+
+/* ==================================
+   ANZEIGE AKTUALISIEREN
+================================== */
+
+function updateStats() {
+
+    scoreDisplay.textContent =
+        score.toLocaleString("en-US");
+
+    bestDisplay.textContent =
+        best.toLocaleString("en-US");
+
+    levelDisplay.textContent = level;
+
+    statsDirty = false;
+}
+
+
+/* ==================================
+   REALISTISCHE LUFTPOLSTER
+   Grafiken einmal vorberechnen
+================================== */
+
+function makeSprite(size, type) {
+
+    const image = document.createElement("canvas");
+
+    image.width = size;
+    image.height = size;
+
+    const c = image.getContext("2d");
+
+    const r = size * 0.45;
+
+    c.translate(size / 2, size / 2);
+
+    c.beginPath();
+
+    c.ellipse(
+        0, 0,
+        r, r * 0.97,
+        0, 0, Math.PI * 2
+    );
+
+    if (type !== "flat") {
+
+        const gradient = c.createRadialGradient(
+            -r * 0.32,
+            -r * 0.38,
+            0,
+            0, 0, r
+        );
+
+        if (type === "danger") {
+
+            gradient.addColorStop(0, "#ffe0d9");
+            gradient.addColorStop(0.13, "#ffb4aa");
+            gradient.addColorStop(0.38, "#ed7770");
+            gradient.addColorStop(0.72, "#d44c4c");
+            gradient.addColorStop(0.92, "#9f292f");
+            gradient.addColorStop(1, "#e98b85");
+
+        } else {
+
+            gradient.addColorStop(0, "#ffffff");
+            gradient.addColorStop(0.13, "#f2f8fa");
+            gradient.addColorStop(0.38, "#dce8ec");
+            gradient.addColorStop(0.72, "#b7c9d0");
+            gradient.addColorStop(0.92, "#8da3ad");
+            gradient.addColorStop(1, "#e0eaed");
+        }
+
+        c.shadowColor = "#435d6966";
+        c.shadowBlur = size * 0.035;
+        c.shadowOffsetY = size * 0.025;
+
+        c.fillStyle = gradient;
+        c.fill();
+
+        c.shadowBlur = 0;
+        c.shadowOffsetY = 0;
+
+        c.strokeStyle = type === "danger"
+            ? "#982e3688"
+            : "#7b919b88";
+
+        c.lineWidth = 1;
+        c.stroke();
+
+        // Schweißrand
+
+        c.beginPath();
+
+        c.ellipse(
+            0, 0,
+            r * 0.88,
+            r * 0.86,
+            0, 0, Math.PI * 2
+        );
+
+        c.strokeStyle = "#ffffff99";
+        c.stroke();
+
+        // Lichtreflexion
+
+        c.beginPath();
+
+        c.ellipse(
+            -r * 0.32,
+            -r * 0.42,
+            r * 0.36,
+            r * 0.15,
+            -0.55,
+            0, Math.PI * 2
+        );
+
+        c.fillStyle = "#ffffffdd";
+        c.fill();
+
+        // Unterer Glanzrand
+
+        c.beginPath();
+
+        c.arc(
+            0, 0,
+            r * 0.78,
+            0.2, 1.3
+        );
+
+        c.strokeStyle = "#ffffff88";
+        c.lineWidth = size * 0.022;
+        c.stroke();
+
+        // Weißes X auf Gefahrenblasen
+
+        if (type === "danger") {
+
+            const cross = r * 0.24;
+
+            c.beginPath();
+
+            c.moveTo(-cross, -cross);
+            c.lineTo(cross, cross);
+
+            c.moveTo(cross, -cross);
+            c.lineTo(-cross, cross);
+
+            c.strokeStyle = "#ffffffdd";
+            c.lineWidth = size * 0.045;
+            c.lineCap = "round";
+            c.stroke();
+        }
+
+    } else {
+
+        // Zerdrückte Folie
+
+        const gradient = c.createRadialGradient(
+            0, 0, 0,
+            0, 0, r
+        );
+
+        gradient.addColorStop(0, "#9eafb6");
+        gradient.addColorStop(0.6, "#c9d5da");
+        gradient.addColorStop(1, "#b4c3c9");
+
+        c.fillStyle = gradient;
+        c.fill();
+
+        c.strokeStyle = "#879ba388";
+        c.lineWidth = 1;
+        c.stroke();
+
+        c.clip();
+
+        for (let i = 0; i < 20; i++) {
+
+            const a = random(0, Math.PI * 2);
+            const end = random(r * 0.4, r);
+
+            c.beginPath();
+
+            c.moveTo(
+                random(-r * 0.3, r * 0.3),
+                random(-r * 0.3, r * 0.3)
+            );
+
+            c.lineTo(
+                Math.cos(a) * end * 0.6,
+                Math.sin(a) * end * 0.6
+            );
+
+            c.lineTo(
+                Math.cos(a + 0.2) * end,
+                Math.sin(a + 0.2) * end
+            );
+
+            c.strokeStyle = i % 2
+                ? "#ffffff99"
+                : "#647b8566";
+
+            c.lineWidth = random(0.5, 1.6);
+
+            c.stroke();
+        }
+    }
+
+    return image;
+}
+
+
+function prepareSprites() {
+
+    sprites.small =
+        makeSprite(96, "normal");
+
+    sprites.large =
+        makeSprite(192, "normal");
+
+    sprites.danger =
+        makeSprite(96, "danger");
+
+    sprites.dangerLarge =
+        makeSprite(192, "danger");
+
+    sprites.flat = Array.from(
+        { length: 5 },
+        () => makeSprite(96, "flat")
+    );
+
+    sprites.flatLarge = Array.from(
+        { length: 5 },
+        () => makeSprite(192, "flat")
+    );
+}
+
+
+/* ==================================
+   KNACKGERÄUSCHE
+================================== */
+
+let audio;
+let master;
+let activeSounds = 0;
+
+const samples = {
+    small: [],
+    large: []
+};
+
+
+function initAudio() {
+
+    if (!audio) {
+
+        const AudioClass =
+            window.AudioContext ||
+            window.webkitAudioContext;
+
+        if (!AudioClass) return false;
+
+        audio = new AudioClass();
+
+        master = audio.createGain();
+
+        master.gain.value =
+            soundEnabled ? 0.6 : 0;
+
+        const compressor =
+            audio.createDynamicsCompressor();
+
+        compressor.threshold.value = -12;
+        compressor.ratio.value = 6;
+
+        master.connect(compressor);
+
+        compressor.connect(audio.destination);
+
+        for (let i = 0; i < 12; i++) {
+
+            samples.small.push(
+                makeCrack(false)
+            );
+
+            samples.large.push(
+                makeCrack(true)
+            );
+        }
+    }
+
+    if (audio.state === "suspended") {
+
+        audio.resume().catch(() => {});
+    }
+
+    return true;
+}
+
+
+function makeCrack(large) {
+
+    const rate = audio.sampleRate;
+
+    const duration = large
+        ? 0.13
+        : 0.065;
+
+    const buffer = audio.createBuffer(
+        1,
+        Math.floor(rate * duration),
+        rate
+    );
+
+    const data = buffer.getChannelData(0);
+
+    const decay = large
+        ? random(0.007, 0.013)
+        : random(0.002, 0.004);
+
+    const frequency = large
+        ? random(95, 180)
+        : random(300, 500);
+
+    let previous = 0;
+
+    for (let i = 0; i < data.length; i++) {
+
+        const t = i / rate;
+
+        const noise =
+            Math.random() * 2 - 1;
+
+        const smoothing = large
+            ? 0.38
+            : 0.85;
+
+        previous +=
+            smoothing * (noise - previous);
+
+        const attack =
+            Math.min(1, t / 0.0002);
+
+        const crack =
+            previous *
+            Math.exp(-t / decay) *
+            attack;
+
+        const thump =
+            Math.sin(
+                2 * Math.PI * frequency * t *
+                (1 - Math.min(t * 5, 0.6))
+            ) *
+            Math.exp(-t / 0.012) *
+            (large ? 0.45 : 0.12);
+
+        const rustle =
+            noise *
+            Math.exp(-t / 0.025) *
+            0.045;
+
+        data[i] = crack + thump + rustle;
+    }
+
+    return buffer;
+}
+
+
+function playPop(large) {
+
+    if (!soundEnabled || !initAudio()) return;
+
+    if (activeSounds >= 10) return;
+
+    const list = large
+        ? samples.large
+        : samples.small;
+
+    const source =
+        audio.createBufferSource();
+
+    const gain = audio.createGain();
+
+    source.buffer =
+        list[Math.floor(Math.random() * list.length)];
+
+    source.playbackRate.value =
+        random(0.9, 1.1);
+
+    gain.gain.value = large
+        ? random(0.85, 1.05)
+        : random(0.25, 0.42);
+
+    source.connect(gain);
+
+    gain.connect(master);
+
+    activeSounds++;
+
+    source.onended = () => {
+
+        activeSounds--;
+
+        source.disconnect();
+        gain.disconnect();
+    };
+
+    source.start();
+}
+
+
+/* GAME-OVER-SOUND */
+
+function playFail() {
+
+    if (!soundEnabled || !initAudio()) return;
+
+    const now = audio.currentTime;
+
+    const oscillator =
+        audio.createOscillator();
+
+    const gain = audio.createGain();
+
+    oscillator.type = "triangle";
+
+    oscillator.frequency.setValueAtTime(
+        190, now
+    );
+
+    oscillator.frequency.exponentialRampToValueAtTime(
+        48, now + 0.35
+    );
+
+    gain.gain.setValueAtTime(
+        0.22, now
+    );
+
+    gain.gain.exponentialRampToValueAtTime(
+        0.001, now + 0.4
+    );
+
+    oscillator.connect(gain);
+    gain.connect(master);
+
+    oscillator.onended = () => {
+
+        oscillator.disconnect();
+        gain.disconnect();
+    };
+
+    oscillator.start(now);
+    oscillator.stop(now + 0.42);
+}
+
+
+/* ==================================
+   ENDLOSE FOLIENROLLE
+================================== */
+
+function addStrip(y) {
+
+    const occupied = [
+        Array(columns).fill(false),
+        Array(columns).fill(false)
+    ];
+
+    for (let r = 0; r < 2; r++) {
+
+        for (let c = 0; c < columns; c++) {
+
+            if (occupied[r][c]) continue;
+
+            let large = false;
+
+            if (
+                r === 0 &&
+                c < columns - 1 &&
+                !occupied[0][c + 1] &&
+                !occupied[1][c] &&
+                !occupied[1][c + 1] &&
+                Math.random() < 0.17
+            ) {
+
+                large = true;
+
+                occupied[0][c + 1] = true;
+                occupied[1][c] = true;
+                occupied[1][c + 1] = true;
+            }
+
+            occupied[r][c] = true;
+
+            const size =
+                cell * (large ? 2 : 1);
+
+            // Wahrscheinlichkeit steigt
+            // während des Spiels.
+
+            const danger =
+                Math.random() < dangerChance;
+
+            bubbles.push({
+
+                x: c * cell + size / 2,
+
+                y: y + r * cell + size / 2,
+
+                size,
+
+                large,
+
+                danger,
+
+                popped: false,
+
+                variant:
+                    Math.floor(Math.random() * 5)
+            });
+        }
+    }
+}
+
+
+function createFoil() {
+
+    bubbles = [];
+
+    for (
+        let y = -cell * 2;
+        y < height;
+        y += cell * 2
+    ) {
+
+        addStrip(y);
+    }
+
+    nextY = -cell * 2;
+
+    // Mindestens eine rote Blase
+    // auf der sichtbaren Startfläche.
+
+    const visible = bubbles.filter(
+        b =>
+            b.y - b.size / 2 >= 0 &&
+            b.y + b.size / 2 <= height
+    );
+
+    if (
+        visible.length &&
+        !visible.some(b => b.danger)
+    ) {
+
+        visible[
+            Math.floor(
+                Math.random() * visible.length
+            )
+        ].danger = true;
+    }
+
+    dirty = true;
+}
+
+
+/* ==================================
+   FENSTERGRÖSSE
+================================== */
+
+function resize() {
+
+    const newWidth = area.clientWidth;
+    const newHeight = area.clientHeight;
+
+    if (newWidth < 1 || newHeight < 1) return;
+
+    if (
+        newWidth === width &&
+        newHeight === height
+    ) return;
+
+    // Bestehende Blasen bei einer
+    // Größenänderung erhalten.
+
+    if (width > 0 && bubbles.length > 0) {
+
+        const scale = newWidth / width;
+
+        for (const b of bubbles) {
+
+            b.x *= scale;
+            b.y *= scale;
+            b.size *= scale;
+        }
+
+        cell *= scale;
+        nextY *= scale;
+
+    } else {
+
+        columns = Math.max(
+            4,
+            Math.floor(
+                newWidth / SETTINGS.bubbleSize
+            )
+        );
+
+        cell = newWidth / columns;
+    }
+
+    width = newWidth;
+    height = newHeight;
+
+    // Keine zusätzliche Retina-Auflösung.
+
+    canvas.width = width;
+    canvas.height = height;
+
+    if (!bubbles.length) {
+
+        createFoil();
+    }
+
+    // Bei höherem Fenster fehlende
+    // Folienstreifen unten ergänzen.
+
+    let bottom = bubbles.reduce(
+        (max, b) =>
+            Math.max(max, b.y + b.size / 2),
+        0
+    );
+
+    while (bottom < height) {
+
+        addStrip(bottom);
+        bottom += cell * 2;
+    }
+
+    pointers.clear();
+
+    dirty = true;
+
+    draw();
+}
+
+
+/* ==================================
+   FOLIE ZEICHNEN
+================================== */
+
+function draw() {
+
+    ctx.fillStyle = "#b8c7cc";
+
+    ctx.fillRect(
+        0, 0, width, height
+    );
+
+    for (const b of bubbles) {
+
+        if (
+            b.y + b.size / 2 < 0 ||
+            b.y - b.size / 2 > height
+        ) continue;
+
+        let sprite;
+
+        if (b.popped) {
+
+            sprite = b.large
+                ? sprites.flatLarge[b.variant]
+                : sprites.flat[b.variant];
+
+        } else if (b.danger) {
+
+            sprite = b.large
+                ? sprites.dangerLarge
+                : sprites.danger;
+
+        } else {
+
+            sprite = b.large
+                ? sprites.large
+                : sprites.small;
+        }
+
+        ctx.drawImage(
+            sprite,
+            b.x - b.size / 2,
+            b.y - b.size / 2,
+            b.size,
+            b.size
+        );
+    }
+
+    dirty = false;
+}
+
+
+/* ==================================
+   NEUES SPIEL
+================================== */
+
+function startGame() {
+
+    if (soundEnabled) initAudio();
+
+    pointers.clear();
+
+    previousBest = best;
+
+    score = 0;
+    level = 1;
+    elapsedGame = 0;
+
+    currentSpeed = SETTINGS.startSpeed;
+    dangerChance = SETTINGS.startDanger;
+
+    columns = Math.max(
+        4,
+        Math.floor(
+            width / SETTINGS.bubbleSize
+        )
+    );
+
+    cell = width / columns;
+
+    levelBar.style.width = "0%";
+
+    createFoil();
+
+    startScreen.hidden = true;
+    gameOverScreen.hidden = true;
+
+    state = "playing";
+
+    lastFrame = performance.now();
+
+    updateStats();
+
+    draw();
+}
+
+
+/* ==================================
+   GAME OVER
+================================== */
+
+function gameOver() {
+
+    if (state !== "playing") return;
+
+    state = "over";
+
+    pointers.clear();
+
+    playFail();
+
+    saveBest();
+
+    updateStats();
+
+    document.getElementById(
+        "finalScore"
+    ).textContent =
+        score.toLocaleString("en-US");
+
+    document.getElementById(
+        "finalBest"
+    ).textContent =
+        "BEST: " + best.toLocaleString("en-US");
+
+    document.getElementById(
+        "newRecord"
+    ).hidden =
+        score <= previousBest;
+
+    gameOverScreen.hidden = false;
+}
+
+
+/* ==================================
+   LUFTPOLSTER ZERDRÜCKEN
+================================== */
+
+function hitBubble(b) {
+
+    if (
+        state !== "playing" ||
+        b.popped
+    ) return;
+
+    // Rote Blase = sofort verloren.
+
+    if (b.danger) {
+
+        gameOver();
+
+        return;
+    }
+
+    b.popped = true;
+
+    score++;
+
+    if (score > best) {
+
+        best = score;
+    }
+
+    dirty = true;
+    statsDirty = true;
+
+    playPop(b.large);
+}
+
+
+/* EINZELNE BERÜHRUNG */
+
+function popAt(x, y) {
+
+    if (state !== "playing") return;
+
+    for (const b of bubbles) {
+
+        if (b.popped) continue;
+
+        const dx = x - b.x;
+        const dy = y - b.y;
+
+        const radius = b.size * 0.45;
+
+        if (
+            dx * dx + dy * dy
+            <= radius * radius
+        ) {
+
+            hitBubble(b);
+
+            return;
+        }
+    }
+}
+
+
+/* ==================================
+   PRÄZISE WISCHERKENNUNG
+
+   Prüft die gesamte Wischstrecke.
+   Rote Blasen können nicht durch
+   besonders schnelles Wischen
+   übersprungen werden.
+================================== */
+
+function swipe(x1, y1, x2, y2) {
+
+    if (state !== "playing") return;
+
+    const dx = x2 - x1;
+    const dy = y2 - y1;
+
+    const lengthSquared =
+        dx * dx + dy * dy;
+
+    if (lengthSquared < 0.001) {
+
+        popAt(x2, y2);
+        return;
+    }
+
+    const hits = [];
+
+    for (const b of bubbles) {
+
+        if (b.popped) continue;
+
+        const fx = x1 - b.x;
+        const fy = y1 - b.y;
+
+        const radius = b.size * 0.45;
+
+        const a = lengthSquared;
+
+        const bb =
+            2 * (fx * dx + fy * dy);
+
+        const cc =
+            fx * fx + fy * fy -
+            radius * radius;
+
+        if (cc <= 0) {
+
+            hits.push({
+                bubble: b,
+                t: 0
+            });
+
+            continue;
+        }
+
+        const discriminant =
+            bb * bb - 4 * a * cc;
+
+        if (discriminant < 0) continue;
+
+        const t =
+            (-bb - Math.sqrt(discriminant))
+            / (2 * a);
+
+        if (t >= 0 && t <= 1) {
+
+            hits.push({
+                bubble: b,
+                t
+            });
+        }
+    }
+
+    // Blasen in der tatsächlichen
+    // Reihenfolge der Berührung treffen.
+
+    hits.sort((a, b) => a.t - b.t);
+
+    for (const hit of hits) {
+
+        if (state !== "playing") break;
+
+        hitBubble(hit.bubble);
+    }
+}
+
+
+/* ==================================
+   MAUS UND TOUCH
+================================== */
+
+function position(e) {
+
+    const rect =
+        canvas.getBoundingClientRect();
+
+    return {
+
+        x: e.clientX - rect.left,
+
+        y: e.clientY - rect.top
+    };
+}
+
+
+canvas.addEventListener("pointerdown", e => {
+
+    if (state !== "playing") return;
+
+    if (e.button !== 0) return;
+
+    e.preventDefault();
+
+    if (soundEnabled) initAudio();
+
+    const p = position(e);
+
+    pointers.set(e.pointerId, p);
+
+    canvas.setPointerCapture(e.pointerId);
+
+    popAt(p.x, p.y);
+});
+
+
+canvas.addEventListener("pointermove", e => {
+
+    if (state !== "playing") return;
+
+    const old =
+        pointers.get(e.pointerId);
+
+    if (!old) return;
+
+    const p = position(e);
+
+    swipe(
+        old.x, old.y,
+        p.x, p.y
+    );
+
+    if (state === "playing") {
+
+        pointers.set(e.pointerId, p);
+    }
+});
+
+
+function release(e) {
+
+    pointers.delete(e.pointerId);
+}
+
+
+canvas.addEventListener(
+    "pointerup", release
+);
+
+canvas.addEventListener(
+    "pointercancel", release
+);
+
+canvas.addEventListener(
+    "lostpointercapture", release
+);
+
+
+window.addEventListener("blur", () => {
+
+    pointers.clear();
+
+    saveBest();
+});
+
+
+/* ==================================
+   SCHWIERIGKEIT STEIGERN
+================================== */
+
+function updateDifficulty(dt) {
+
+    elapsedGame += dt;
+
+    currentSpeed = Math.min(
+
+        SETTINGS.maxSpeed,
+
+        SETTINGS.startSpeed +
+        elapsedGame * SETTINGS.speedIncrease
+    );
+
+    dangerChance = Math.min(
+
+        SETTINGS.maxDanger,
+
+        SETTINGS.startDanger +
+        elapsedGame * SETTINGS.dangerIncrease
+    );
+
+    const newLevel =
+        1 + Math.floor(
+            elapsedGame / SETTINGS.levelDuration
+        );
+
+    if (newLevel !== level) {
+
+        level = newLevel;
+
+        statsDirty = true;
+    }
+
+    const levelProgress =
+        (elapsedGame % SETTINGS.levelDuration)
+        / SETTINGS.levelDuration;
+
+    levelBar.style.width =
+        (levelProgress * 100) + "%";
+}
+
+
+/* ==================================
+   SPIELSCHLEIFE
+   MAXIMAL CA. 30 FPS
+================================== */
+
+function animate(time) {
+
+    requestAnimationFrame(animate);
+
+    if (
+        document.hidden ||
+        state !== "playing"
+    ) {
+
+        lastFrame = time;
+
+        return;
+    }
+
+    const elapsed = time - lastFrame;
+
+    if (
+        elapsed < 1000 / SETTINGS.fps - 1
+    ) return;
+
+    const dt = Math.min(
+        elapsed / 1000,
+        0.1
+    );
+
+    lastFrame = time;
+
+    updateDifficulty(dt);
+
+    const movement = currentSpeed * dt;
+
+    // Folie bewegt sich nach unten.
+
+    for (const b of bubbles) {
+
+        b.y += movement;
+    }
+
+    nextY += movement;
+
+    // Alte Blasen entfernen.
+
+    bubbles = bubbles.filter(
+
+        b => b.y - b.size / 2 < height
+    );
+
+    // Neue Folie oben nachschieben.
+
+    while (nextY >= 0) {
+
+        nextY -= cell * 2;
+
+        addStrip(nextY);
+    }
+
+    // Auch stillstehende Finger
+    // zerdrücken vorbeilaufende Blasen.
+
+    for (const p of pointers.values()) {
+
+        if (state !== "playing") break;
+
+        // Relative Bewegung der Folie
+        // auf der gesamten Strecke prüfen.
+
+        swipe(
+            p.x,
+            p.y + movement,
+            p.x,
+            p.y
+        );
+    }
+
+    dirty = true;
+
+    if (dirty) draw();
+
+    if (statsDirty) updateStats();
+}
+
+
+/* ==================================
+   TON EIN UND AUS
+================================== */
+
+const soundButton =
+    document.getElementById("sound");
+
+function updateSoundButton() {
+
+    soundButton.textContent =
+        soundEnabled ? "🔊" : "🔇";
+
+    soundButton.setAttribute(
+        "aria-pressed",
+        String(soundEnabled)
+    );
+}
+
+
+soundButton.addEventListener("click", () => {
+
+    soundEnabled = !soundEnabled;
+
+    updateSoundButton();
+
+    try {
+
+        localStorage.setItem(
+            "dontpop_sound",
+            soundEnabled ? "on" : "off"
+        );
+
+    } catch (e) {}
+
+    if (soundEnabled) initAudio();
+
+    if (master) {
+
+        master.gain.setTargetAtTime(
+
+            soundEnabled ? 0.6 : 0,
+
+            audio.currentTime,
+
+            0.005
+        );
+    }
+});
+
+
+/* ==================================
+   VOLLBILD
+================================== */
+
+const full =
+    document.getElementById("fullscreen");
+
+if (!document.documentElement.requestFullscreen) {
+
+    full.hidden = true;
+}
+
+full.addEventListener("click", async () => {
+
+    try {
+
+        if (!document.fullscreenElement) {
+
+            await document.documentElement
+                .requestFullscreen();
+
+        } else {
+
+            await document.exitFullscreen();
+        }
+
+    } catch (e) {}
+});
+
+
+/* ==================================
+   BUTTONS UND EREIGNISSE
+================================== */
+
+document.getElementById(
+    "startButton"
+).addEventListener("click", startGame);
+
+document.getElementById(
+    "restartButton"
+).addEventListener("click", startGame);
+
+
+let resizeTimer;
+
+window.addEventListener("resize", () => {
+
+    pointers.clear();
+
+    clearTimeout(resizeTimer);
+
+    resizeTimer = setTimeout(resize, 100);
+});
+
+
+document.addEventListener(
+    "visibilitychange",
+    () => {
+
+        pointers.clear();
+
+        lastFrame = performance.now();
+
+        if (document.hidden) saveBest();
+    }
+);
+
+
+window.addEventListener(
+    "pagehide",
+    saveBest
+);
+
+
+/* ==================================
+   INITIALISIERUNG
+================================== */
+
+prepareSprites();
+
+resize();
+
+updateStats();
+
+updateSoundButton();
+
+lastFrame = performance.now();
+
+requestAnimationFrame(animate);
+
+</script>
+
+</body>
+</html>
