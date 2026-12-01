@@ -85,7 +85,7 @@ button {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
     background: #e8edef;
-    padding: 5px 16px 15px;
+    padding: 5px 16px 12px;
     flex-shrink: 0;
 }
 
@@ -112,18 +112,66 @@ button {
     font-variant-numeric: tabular-nums;
 }
 
+/* COUNTDOWN */
+
+.timer-panel {
+    padding: 0 16px 12px;
+    background: #e8edef;
+    flex-shrink: 0;
+}
+
+.timer-info {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 6px;
+}
+
+.timer-label {
+    font-size: 10px;
+    font-weight: bold;
+    letter-spacing: 1.5px;
+    color: #70828a;
+}
+
+#timerText {
+    font-size: 13px;
+    font-weight: bold;
+    color: #439b64;
+    font-variant-numeric: tabular-nums;
+}
+
+.timer-track {
+    height: 9px;
+    border-radius: 8px;
+    background: #cbd6da;
+    overflow: hidden;
+}
+
+#timerBar {
+    height: 100%;
+    width: 100%;
+    border-radius: 8px;
+    background: #439b64;
+    transform-origin: left center;
+    transform: scaleX(1);
+}
+
 /* LEVEL-FORTSCHRITT */
 
 .level-track {
     height: 3px;
     background: #cbd6da;
     flex-shrink: 0;
+    overflow: hidden;
 }
 
 #levelBar {
     height: 100%;
-    width: 0%;
+    width: 100%;
     background: #829ba6;
+    transform-origin: left center;
+    transform: scaleX(0);
 }
 
 /* SPIELFLÄCHE */
@@ -155,6 +203,7 @@ canvas {
     background: rgba(220, 230, 234, 0.88);
     padding: 22px;
     z-index: 10;
+    overflow-y: auto;
 }
 
 .overlay[hidden] {
@@ -267,23 +316,27 @@ canvas {
 @media (max-height: 500px) {
 
     .dialog {
-        padding: 16px 24px;
+        padding: 12px 20px;
     }
 
     .red-bubble {
-        width: 40px;
-        height: 40px;
+        width: 36px;
+        height: 36px;
         font-size: 24px;
         margin-bottom: 5px;
     }
 
     .dialog h2 {
-        font-size: 24px;
+        font-size: 22px;
+        margin: 5px 0;
+    }
+
+    .dialog p {
         margin: 5px 0;
     }
 
     #finalScore {
-        font-size: 38px;
+        font-size: 34px;
     }
 
     .final-label {
@@ -291,8 +344,12 @@ canvas {
     }
 
     .action-button {
-        margin-top: 12px;
-        padding: 12px;
+        margin-top: 10px;
+        padding: 10px;
+    }
+
+    .stat-value {
+        font-size: 22px;
     }
 }
 
@@ -339,6 +396,24 @@ canvas {
 
 </section>
 
+<section class="timer-panel">
+
+    <div class="timer-info">
+
+        <span class="timer-label">
+            KEEP POPPING!
+        </span>
+
+        <span id="timerText">5.0 s</span>
+
+    </div>
+
+    <div class="timer-track">
+        <div id="timerBar"></div>
+    </div>
+
+</section>
+
 <div class="level-track">
     <div id="levelBar"></div>
 </div>
@@ -361,6 +436,8 @@ canvas {
                 Pop as many bubbles as you can.
                 <br>
                 Never touch the red ones.
+                <br>
+                Don't let the timer run out!
             </p>
 
             <button class="action-button"
@@ -384,11 +461,16 @@ canvas {
 
         <div class="dialog">
 
-            <div class="red-bubble">×</div>
+            <div class="red-bubble"
+                 id="failIcon">×</div>
 
-            <h2 id="gameOverTitle">GAME OVER</h2>
+            <h2 id="gameOverTitle">
+                GAME OVER
+            </h2>
 
-            <p>You popped the wrong bubble.</p>
+            <p id="failReason">
+                You popped the wrong bubble.
+            </p>
 
             <div class="final-label">
                 YOUR SCORE
@@ -423,22 +505,41 @@ canvas {
 
 const SETTINGS = {
 
+    // Anfangsgeschwindigkeit
     startSpeed: 50,
 
+    // Geschwindigkeitssteigerung
     speedIncrease: 2,
 
-    maxSpeed: 350,
+    // Maximale Geschwindigkeit
+    maxSpeed: 250,
 
+    // Rote Blasen am Anfang: 4 %
     startDanger: 0.04,
 
+    // Zunahme pro Sekunde
     dangerIncrease: 0.004,
 
+    // Maximal 45 % rote Blasen
     maxDanger: 0.45,
 
+    // Neues Level alle 15 Sekunden
     levelDuration: 15,
 
+    // Countdown pro Level
+    timeLimits: [
+        5,
+        4,
+        3,
+        2.5,
+        2,
+        1.5
+    ],
+
+    // Ressourcenschonende Grafik
     fps: 30,
 
+    // Luftpolstergröße
     bubbleSize: 54
 };
 
@@ -447,14 +548,16 @@ const SETTINGS = {
    ELEMENTE UND SPIELVARIABLEN
 ================================== */
 
-const canvas = document.getElementById("canvas");
+const canvas =
+    document.getElementById("canvas");
 
 const ctx = canvas.getContext(
     "2d",
     { alpha: false }
 );
 
-const area = document.getElementById("area");
+const area =
+    document.getElementById("area");
 
 const scoreDisplay =
     document.getElementById("score");
@@ -467,6 +570,12 @@ const levelDisplay =
 
 const levelBar =
     document.getElementById("levelBar");
+
+const timerBar =
+    document.getElementById("timerBar");
+
+const timerText =
+    document.getElementById("timerText");
 
 const startScreen =
     document.getElementById("startScreen");
@@ -490,11 +599,15 @@ let previousBest = 0;
 let level = 1;
 let elapsedGame = 0;
 
+let timeLimit = SETTINGS.timeLimits[0];
+let timeLeft = timeLimit;
+
 let currentSpeed = SETTINGS.startSpeed;
 let dangerChance = SETTINGS.startDanger;
 
 let lastFrame = 0;
-let dirty = true;
+let lastTimerText = "";
+
 let statsDirty = true;
 
 let state = "ready";
@@ -521,9 +634,11 @@ try {
     );
 
     soundEnabled =
-        localStorage.getItem("dontpop_sound") !== "off";
+        localStorage.getItem("dontpop_sound")
+        !== "off";
 
 } catch (e) {}
+
 
 function saveBest() {
 
@@ -557,13 +672,70 @@ function updateStats() {
 
 
 /* ==================================
+   COUNTDOWN
+================================== */
+
+function getTimeLimit() {
+
+    const index = Math.min(
+        level - 1,
+        SETTINGS.timeLimits.length - 1
+    );
+
+    return SETTINGS.timeLimits[index];
+}
+
+
+function resetTimer() {
+
+    timeLimit = getTimeLimit();
+    timeLeft = timeLimit;
+}
+
+
+function updateTimerDisplay() {
+
+    const fraction = Math.max(
+        0,
+        Math.min(1, timeLeft / timeLimit)
+    );
+
+    timerBar.style.transform =
+        "scaleX(" + fraction + ")";
+
+    // Grün -> Orange -> Rot
+
+    const hue = fraction > 0.5
+        ? 30 + (fraction - 0.5) * 180
+        : fraction * 60;
+
+    const color =
+        "hsl(" + hue + ", 65%, 44%)";
+
+    timerBar.style.backgroundColor = color;
+    timerText.style.color = color;
+
+    const text =
+        Math.max(0, timeLeft).toFixed(1) + " s";
+
+    if (text !== lastTimerText) {
+
+        timerText.textContent = text;
+
+        lastTimerText = text;
+    }
+}
+
+
+/* ==================================
    REALISTISCHE LUFTPOLSTER
    Grafiken einmal vorberechnen
 ================================== */
 
 function makeSprite(size, type) {
 
-    const image = document.createElement("canvas");
+    const image =
+        document.createElement("canvas");
 
     image.width = size;
     image.height = size;
@@ -671,7 +843,7 @@ function makeSprite(size, type) {
         c.lineWidth = size * 0.022;
         c.stroke();
 
-        // Weißes X auf Gefahrenblasen
+        // Weißes X auf roten Blasen
 
         if (type === "danger") {
 
@@ -799,7 +971,14 @@ function initAudio() {
 
         if (!AudioClass) return false;
 
-        audio = new AudioClass();
+        try {
+
+            audio = new AudioClass();
+
+        } catch (e) {
+
+            return false;
+        }
 
         master = audio.createGain();
 
@@ -907,7 +1086,7 @@ function makeCrack(large) {
 
 function playPop(large) {
 
-    if (!soundEnabled || !initAudio()) return;
+    if (!soundEnabled || !audio) return;
 
     if (activeSounds >= 10) return;
 
@@ -952,7 +1131,7 @@ function playPop(large) {
 
 function playFail() {
 
-    if (!soundEnabled || !initAudio()) return;
+    if (!soundEnabled || !audio) return;
 
     const now = audio.currentTime;
 
@@ -1033,9 +1212,6 @@ function addStrip(y) {
             const size =
                 cell * (large ? 2 : 1);
 
-            // Wahrscheinlichkeit steigt
-            // während des Spiels.
-
             const danger =
                 Math.random() < dangerChance;
 
@@ -1076,17 +1252,16 @@ function createFoil() {
 
     nextY = -cell * 2;
 
-    // Mindestens eine rote Blase
-    // auf der sichtbaren Startfläche.
-
     const visible = bubbles.filter(
         b =>
             b.y - b.size / 2 >= 0 &&
             b.y + b.size / 2 <= height
     );
 
+    // Mindestens eine rote Blase am Start
+
     if (
-        visible.length &&
+        visible.length > 1 &&
         !visible.some(b => b.danger)
     ) {
 
@@ -1097,7 +1272,15 @@ function createFoil() {
         ].danger = true;
     }
 
-    dirty = true;
+    // Mindestens eine normale Blase
+
+    if (
+        visible.length &&
+        visible.every(b => b.danger)
+    ) {
+
+        visible[0].danger = false;
+    }
 }
 
 
@@ -1117,8 +1300,7 @@ function resize() {
         newHeight === height
     ) return;
 
-    // Bestehende Blasen bei einer
-    // Größenänderung erhalten.
+    // Bestehende Blasen erhalten
 
     if (width > 0 && bubbles.length > 0) {
 
@@ -1149,7 +1331,7 @@ function resize() {
     width = newWidth;
     height = newHeight;
 
-    // Keine zusätzliche Retina-Auflösung.
+    // Keine zusätzliche Retina-Auflösung
 
     canvas.width = width;
     canvas.height = height;
@@ -1158,9 +1340,6 @@ function resize() {
 
         createFoil();
     }
-
-    // Bei höherem Fenster fehlende
-    // Folienstreifen unten ergänzen.
 
     let bottom = bubbles.reduce(
         (max, b) =>
@@ -1175,8 +1354,6 @@ function resize() {
     }
 
     pointers.clear();
-
-    dirty = true;
 
     draw();
 }
@@ -1230,8 +1407,6 @@ function draw() {
             b.size
         );
     }
-
-    dirty = false;
 }
 
 
@@ -1242,6 +1417,10 @@ function draw() {
 function startGame() {
 
     if (soundEnabled) initAudio();
+
+    resize();
+
+    if (width < 1 || height < 1) return;
 
     pointers.clear();
 
@@ -1263,7 +1442,11 @@ function startGame() {
 
     cell = width / columns;
 
-    levelBar.style.width = "0%";
+    levelBar.style.transform = "scaleX(0)";
+
+    resetTimer();
+
+    updateTimerDisplay();
 
     createFoil();
 
@@ -1284,7 +1467,7 @@ function startGame() {
    GAME OVER
 ================================== */
 
-function gameOver() {
+function gameOver(reason) {
 
     if (state !== "playing") return;
 
@@ -1297,6 +1480,38 @@ function gameOver() {
     saveBest();
 
     updateStats();
+
+    const title =
+        document.getElementById("gameOverTitle");
+
+    const message =
+        document.getElementById("failReason");
+
+    const failIcon =
+        document.getElementById("failIcon");
+
+    if (reason === "timeout") {
+
+        title.textContent = "TIME OUT";
+
+        message.textContent =
+            "You ran out of time. Keep popping!";
+
+        failIcon.textContent = "◷";
+
+        timeLeft = 0;
+
+        updateTimerDisplay();
+
+    } else {
+
+        title.textContent = "GAME OVER";
+
+        message.textContent =
+            "You popped the wrong bubble.";
+
+        failIcon.textContent = "×";
+    }
 
     document.getElementById(
         "finalScore"
@@ -1328,11 +1543,11 @@ function hitBubble(b) {
         b.popped
     ) return;
 
-    // Rote Blase = sofort verloren.
+    // Rote Blase = sofort verloren
 
     if (b.danger) {
 
-        gameOver();
+        gameOver("danger");
 
         return;
     }
@@ -1346,7 +1561,11 @@ function hitBubble(b) {
         best = score;
     }
 
-    dirty = true;
+    // Jede normale Blase setzt
+    // den Countdown zurück
+
+    resetTimer();
+
     statsDirty = true;
 
     playPop(b.large);
@@ -1358,6 +1577,11 @@ function hitBubble(b) {
 function popAt(x, y) {
 
     if (state !== "playing") return;
+
+    if (
+        x < 0 || x > width ||
+        y < 0 || y > height
+    ) return;
 
     for (const b of bubbles) {
 
@@ -1383,11 +1607,6 @@ function popAt(x, y) {
 
 /* ==================================
    PRÄZISE WISCHERKENNUNG
-
-   Prüft die gesamte Wischstrecke.
-   Rote Blasen können nicht durch
-   besonders schnelles Wischen
-   übersprungen werden.
 ================================== */
 
 function swipe(x1, y1, x2, y2) {
@@ -1412,6 +1631,11 @@ function swipe(x1, y1, x2, y2) {
 
         if (b.popped) continue;
 
+        if (
+            b.y + b.size / 2 < 0 ||
+            b.y - b.size / 2 > height
+        ) continue;
+
         const fx = x1 - b.x;
         const fy = y1 - b.y;
 
@@ -1426,36 +1650,43 @@ function swipe(x1, y1, x2, y2) {
             fx * fx + fy * fy -
             radius * radius;
 
+        let t;
+
         if (cc <= 0) {
 
-            hits.push({
-                bubble: b,
-                t: 0
-            });
+            t = 0;
 
-            continue;
+        } else {
+
+            const discriminant =
+                bb * bb - 4 * a * cc;
+
+            if (discriminant < 0) continue;
+
+            t =
+                (-bb - Math.sqrt(discriminant))
+                / (2 * a);
         }
-
-        const discriminant =
-            bb * bb - 4 * a * cc;
-
-        if (discriminant < 0) continue;
-
-        const t =
-            (-bb - Math.sqrt(discriminant))
-            / (2 * a);
 
         if (t >= 0 && t <= 1) {
 
-            hits.push({
-                bubble: b,
-                t
-            });
+            const hitX = x1 + dx * t;
+            const hitY = y1 + dy * t;
+
+            if (
+                hitX >= 0 &&
+                hitX <= width &&
+                hitY >= 0 &&
+                hitY <= height
+            ) {
+
+                hits.push({
+                    bubble: b,
+                    t
+                });
+            }
         }
     }
-
-    // Blasen in der tatsächlichen
-    // Reihenfolge der Berührung treffen.
 
     hits.sort((a, b) => a.t - b.t);
 
@@ -1479,9 +1710,11 @@ function position(e) {
 
     return {
 
-        x: e.clientX - rect.left,
+        x: (e.clientX - rect.left)
+            * width / rect.width,
 
-        y: e.clientY - rect.top
+        y: (e.clientY - rect.top)
+            * height / rect.height
     };
 }
 
@@ -1547,6 +1780,11 @@ canvas.addEventListener(
     "lostpointercapture", release
 );
 
+canvas.addEventListener(
+    "contextmenu",
+    e => e.preventDefault()
+);
+
 
 window.addEventListener("blur", () => {
 
@@ -1589,6 +1827,16 @@ function updateDifficulty(dt) {
 
         level = newLevel;
 
+        // Countdown wird mit jedem
+        // Level kürzer
+
+        timeLimit = getTimeLimit();
+
+        timeLeft = Math.min(
+            timeLeft,
+            timeLimit
+        );
+
         statsDirty = true;
     }
 
@@ -1596,8 +1844,8 @@ function updateDifficulty(dt) {
         (elapsedGame % SETTINGS.levelDuration)
         / SETTINGS.levelDuration;
 
-    levelBar.style.width =
-        (levelProgress * 100) + "%";
+    levelBar.style.transform =
+        "scaleX(" + levelProgress + ")";
 }
 
 
@@ -1633,11 +1881,23 @@ function animate(time) {
 
     lastFrame = time;
 
+    // Countdown läuft auch dann,
+    // wenn nichts angeklickt wird.
+
+    timeLeft -= elapsed / 1000;
+
+    if (timeLeft <= 0) {
+
+        gameOver("timeout");
+
+        return;
+    }
+
     updateDifficulty(dt);
 
     const movement = currentSpeed * dt;
 
-    // Folie bewegt sich nach unten.
+    // Folie bewegt sich nach unten
 
     for (const b of bubbles) {
 
@@ -1646,14 +1906,7 @@ function animate(time) {
 
     nextY += movement;
 
-    // Alte Blasen entfernen.
-
-    bubbles = bubbles.filter(
-
-        b => b.y - b.size / 2 < height
-    );
-
-    // Neue Folie oben nachschieben.
+    // Neue Folie oben nachschieben
 
     while (nextY >= 0) {
 
@@ -1663,14 +1916,16 @@ function animate(time) {
     }
 
     // Auch stillstehende Finger
-    // zerdrücken vorbeilaufende Blasen.
+    // zerdrücken vorbeilaufende Blasen
 
     for (const p of pointers.values()) {
 
         if (state !== "playing") break;
 
-        // Relative Bewegung der Folie
-        // auf der gesamten Strecke prüfen.
+        if (
+            p.x < 0 || p.x > width ||
+            p.y < 0 || p.y > height
+        ) continue;
 
         swipe(
             p.x,
@@ -1680,9 +1935,27 @@ function animate(time) {
         );
     }
 
-    dirty = true;
+    // Alte Blasen entfernen.
+    // Das Array wird direkt verkleinert,
+    // um Speicher zu sparen.
 
-    if (dirty) draw();
+    let write = 0;
+
+    for (let read = 0; read < bubbles.length; read++) {
+
+        const b = bubbles[read];
+
+        if (b.y - b.size / 2 < height) {
+
+            bubbles[write++] = b;
+        }
+    }
+
+    bubbles.length = write;
+
+    draw();
+
+    updateTimerDisplay();
 
     if (statsDirty) updateStats();
 }
@@ -1823,6 +2096,8 @@ resize();
 updateStats();
 
 updateSoundButton();
+
+updateTimerDisplay();
 
 lastFrame = performance.now();
 
