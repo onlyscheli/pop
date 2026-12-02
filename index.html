@@ -5,7 +5,7 @@
 <meta name="viewport"
       content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 
-<title>DON'T POP!</title>
+<title>Scheli POP</title>
 
 <style>
 
@@ -34,6 +34,10 @@ body {
     -webkit-user-select: none;
 }
 
+[hidden] {
+    display: none !important;
+}
+
 /* KOPFZEILE */
 
 header {
@@ -48,9 +52,9 @@ header {
 
 h1 {
     margin: 0;
-    font-size: 17px;
+    font-size: 19px;
     font-weight: 800;
-    letter-spacing: 1.5px;
+    letter-spacing: 0.8px;
 }
 
 .controls {
@@ -87,14 +91,13 @@ button {
     background: #e8edef;
     padding: 5px 16px 12px;
     flex-shrink: 0;
+    align-items: center;
 }
 
 .stat {
     text-align: center;
-}
-
-.stat + .stat {
-    border-left: 1px solid #ccd6da;
+    padding: 7px 4px;
+    min-width: 0;
 }
 
 .stat-label {
@@ -110,6 +113,30 @@ button {
     margin-top: 3px;
     color: #35454e;
     font-variant-numeric: tabular-nums;
+}
+
+/* HIGHSCORE GOLD */
+
+.best-stat {
+    background: #f3ead4;
+    border: 1px solid #dfcda0;
+    border-radius: 9px;
+}
+
+.best-stat .stat-label {
+    color: #9c782b;
+}
+
+.best-stat .stat-value {
+    color: #a77c20;
+}
+
+.trophy {
+    width: 12px;
+    height: 12px;
+    vertical-align: -2px;
+    margin-right: 3px;
+    fill: currentColor;
 }
 
 /* COUNTDOWN */
@@ -206,10 +233,6 @@ canvas {
     overflow-y: auto;
 }
 
-.overlay[hidden] {
-    display: none;
-}
-
 .dialog {
     width: 100%;
     max-width: 340px;
@@ -219,13 +242,14 @@ canvas {
     border: 1px solid #ffffff;
     border-radius: 18px;
     box-shadow: 0 8px 30px #40566022;
+    margin: auto;
 }
 
 .dialog h2 {
     margin: 12px 0;
     font-size: 30px;
     font-weight: 800;
-    letter-spacing: 2px;
+    letter-spacing: 1px;
     color: #35454e;
 }
 
@@ -291,13 +315,18 @@ canvas {
 }
 
 #finalBest {
+    display: inline-block;
     font-size: 14px;
     font-weight: bold;
-    color: #70828a;
+    color: #a77c20;
+    background: #f3ead4;
+    border: 1px solid #dfcda0;
+    border-radius: 7px;
+    padding: 7px 14px;
 }
 
 #newRecord {
-    color: #35875d;
+    color: #a77c20;
     font-size: 13px;
     font-weight: bold;
     letter-spacing: 2px;
@@ -313,7 +342,30 @@ canvas {
     margin-bottom: 0;
 }
 
-@media (max-height: 500px) {
+/* BACK BUTTON */
+
+.back-button {
+    display: block;
+    margin-top: 18px;
+    padding: 11px 8px;
+    border: 1px solid #c6d1d6;
+    border-radius: 8px;
+    background: transparent;
+    color: #70828a;
+    font-size: 12px;
+    font-weight: 600;
+    text-decoration: none;
+    text-align: center;
+    touch-action: manipulation;
+}
+
+.back-button:active {
+    background: #dce4e7;
+}
+
+/* KLEINE BILDSCHIRME */
+
+@media (max-height: 550px) {
 
     .dialog {
         padding: 12px 20px;
@@ -351,6 +403,11 @@ canvas {
     .stat-value {
         font-size: 22px;
     }
+
+    .back-button {
+        margin-top: 10px;
+        padding: 8px;
+    }
 }
 
 </style>
@@ -360,7 +417,7 @@ canvas {
 
 <header>
 
-    <h1>DON'T POP!</h1>
+    <h1>Scheli POP</h1>
 
     <div class="controls">
 
@@ -380,18 +437,49 @@ canvas {
 <section class="scoreboard">
 
     <div class="stat">
-        <div class="stat-label">SCORE</div>
-        <div class="stat-value" id="score">0</div>
+
+        <div class="stat-label">
+            SCORE
+        </div>
+
+        <div class="stat-value" id="score">
+            0
+        </div>
+
+    </div>
+
+    <div class="stat best-stat">
+
+        <div class="stat-label">
+
+            <svg class="trophy"
+                 viewBox="0 0 24 24"
+                 aria-hidden="true">
+
+                <path d="M7 2h10v2h5v4a6 6 0 0 1-6 6h-.3a6 6 0 0 1-2.7 2.7V20h4v2H7v-2h4v-3.3A6 6 0 0 1 8.3 14H8a6 6 0 0 1-6-6V4h5V2zm0 4H4v2a4 4 0 0 0 4 4A8 8 0 0 1 7 8V6zm10 0v2a8 8 0 0 1-1 4 4 4 0 0 0 4-4V6h-3z"/>
+
+            </svg>
+
+            BEST
+
+        </div>
+
+        <div class="stat-value" id="best">
+            0
+        </div>
+
     </div>
 
     <div class="stat">
-        <div class="stat-label">BEST</div>
-        <div class="stat-value" id="best">0</div>
-    </div>
 
-    <div class="stat">
-        <div class="stat-label">LEVEL</div>
-        <div class="stat-value" id="level">1</div>
+        <div class="stat-label">
+            LEVEL
+        </div>
+
+        <div class="stat-value" id="level">
+            1
+        </div>
+
     </div>
 
 </section>
@@ -430,7 +518,7 @@ canvas {
 
             <div class="red-bubble">×</div>
 
-            <h2>DON'T POP!</h2>
+            <h2>Scheli POP</h2>
 
             <p>
                 Pop as many bubbles as you can.
@@ -448,6 +536,11 @@ canvas {
             <p class="hint">
                 Tap or swipe to pop.
             </p>
+
+            <a class="back-button"
+               href="https://onlyscheli.com/">
+                ← Back to onlyscheli.com
+            </a>
 
         </div>
 
@@ -478,7 +571,9 @@ canvas {
 
             <div id="finalScore">0</div>
 
-            <div id="finalBest">BEST: 0</div>
+            <div id="finalBest">
+                BEST: 0
+            </div>
 
             <div id="newRecord" hidden>
                 ★ NEW RECORD ★
@@ -488,6 +583,11 @@ canvas {
                     id="restartButton">
                 PLAY AGAIN
             </button>
+
+            <a class="back-button"
+               href="https://onlyscheli.com/">
+                ← Back to onlyscheli.com
+            </a>
 
         </div>
 
@@ -505,28 +605,20 @@ canvas {
 
 const SETTINGS = {
 
-    // Anfangsgeschwindigkeit
     startSpeed: 50,
 
-    // Geschwindigkeitssteigerung
     speedIncrease: 2,
 
-    // Maximale Geschwindigkeit
     maxSpeed: 250,
 
-    // Rote Blasen am Anfang: 4 %
     startDanger: 0.04,
 
-    // Zunahme pro Sekunde
     dangerIncrease: 0.004,
 
-    // Maximal 45 % rote Blasen
     maxDanger: 0.45,
 
-    // Neues Level alle 15 Sekunden
     levelDuration: 15,
 
-    // Countdown pro Level
     timeLimits: [
         5,
         4,
@@ -536,10 +628,8 @@ const SETTINGS = {
         1.5
     ],
 
-    // Ressourcenschonende Grafik
     fps: 30,
 
-    // Luftpolstergröße
     bubbleSize: 54
 };
 
@@ -622,6 +712,10 @@ const random = (a, b) =>
 
 /* ==================================
    HIGHSCORE SPEICHERN
+
+   Alter Speicherschlüssel bleibt
+   erhalten, damit bisherige Rekorde
+   nicht verloren gehen.
 ================================== */
 
 try {
@@ -1450,6 +1544,9 @@ function startGame() {
 
     createFoil();
 
+    // Beide Menüs inklusive
+    // Back-Buttons ausblenden.
+
     startScreen.hidden = true;
     gameOverScreen.hidden = true;
 
@@ -1527,6 +1624,9 @@ function gameOver(reason) {
         "newRecord"
     ).hidden =
         score <= previousBest;
+
+    // Game Over inklusive
+    // Back-Button anzeigen.
 
     gameOverScreen.hidden = false;
 }
@@ -1827,9 +1927,6 @@ function updateDifficulty(dt) {
 
         level = newLevel;
 
-        // Countdown wird mit jedem
-        // Level kürzer
-
         timeLimit = getTimeLimit();
 
         timeLeft = Math.min(
@@ -1936,12 +2033,15 @@ function animate(time) {
     }
 
     // Alte Blasen entfernen.
-    // Das Array wird direkt verkleinert,
-    // um Speicher zu sparen.
+    // Speicherverbrauch begrenzen.
 
     let write = 0;
 
-    for (let read = 0; read < bubbles.length; read++) {
+    for (
+        let read = 0;
+        read < bubbles.length;
+        read++
+    ) {
 
         const b = bubbles[read];
 
